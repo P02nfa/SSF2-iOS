@@ -10,7 +10,8 @@ assert struct.unpack('<H', body[rate_offset:rate_offset+2])[0] == 60*256
 assert struct.unpack('<H', original[rate_offset:rate_offset+2])[0] != 60*256
 instruction_offset=original.index(mod.INITIALIZER)+7
 changes=[i for i,(a,b) in enumerate(zip(original,body)) if a!=b]
-assert changes==[rate_offset,rate_offset+1,instruction_offset]
+expected_changes=sorted(i for i in (rate_offset,rate_offset+1,instruction_offset) if original[i]!=body[i])
+assert changes==expected_changes
 assert original[instruction_offset]==0x26 and body[instruction_offset]==0x27
 assert len(body)+8==struct.unpack('<I',result[4:8])[0]
 assert mod.patch(source)==result

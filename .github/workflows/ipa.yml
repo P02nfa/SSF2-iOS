@@ -10,6 +10,15 @@ permissions:
   contents: read
 
 jobs:
+  runner-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm hosted runner assignment
+        run: |
+          echo "Ubuntu hosted runner started successfully."
+          uname -a
+
   build-ipa:
     runs-on: macos-14
     timeout-minutes: 90

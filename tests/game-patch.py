@@ -5,13 +5,18 @@ source=(root/'SSF2-iOS/Web/game/SSF2Portable.swf').read_bytes()
 result=mod.patch(source)
 original=zlib.decompress(source[8:]);body=zlib.decompress(result[8:])
 assert source[:8]==result[:8]
+rate_offset=mod.frame_rate_offset(original)
+assert struct.unpack('<H', body[rate_offset:rate_offset+2])[0] == 60*256
+assert struct.unpack('<H', original[rate_offset:rate_offset+2])[0] != 60*256
+instruction_offset=original.index(mod.INITIALIZER)+7
 changes=[i for i,(a,b) in enumerate(zip(original,body)) if a!=b]
-assert changes==[original.index(mod.INITIALIZER)+7]
-assert original[changes[0]]==0x26 and body[changes[0]]==0x27
+assert changes==[rate_offset,rate_offset+1,instruction_offset]
+assert original[instruction_offset]==0x26 and body[instruction_offset]==0x27
 assert len(body)+8==struct.unpack('<I',result[4:8])[0]
-assert hashlib.sha256(result).hexdigest()=='7dc5b3e410bac5584a3b99e772ca19af1b06aa4f73d89916d5fa352760d5f474'
+assert mod.patch(source)==result
+assert hashlib.sha256(source).hexdigest()==mod.SOURCE_SHA256
 for invalid in [b'',result,source[:-1]]:
  try: mod.patch(invalid)
- except ValueError: pass
+ except (ValueError, zlib.error): pass
  else: raise AssertionError('Unverified inputs must be refused')
-print('PASS: pinned input, exactly one equivalent-length boolean instruction changed, valid SWF length, deterministic output, invalid input rejected')
+print('PASS: pinned input, 60 FPS SWF header, one loader instruction change, valid SWF length, deterministic output, invalid input rejected')

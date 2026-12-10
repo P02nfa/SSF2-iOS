@@ -20,7 +20,7 @@ jobs:
           uname -a
 
   build-ipa:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Check out source

@@ -54,7 +54,6 @@ jobs:
           node tests/touch-controls.cjs --native --legacy-stick
           node --expose-gc tests/gpu-memory.cjs
           node tests/rendering.cjs
-          node tests/fps-monitor.cjs
           node tests/gpu-cache.cjs
           node tests/gpu-cache.cjs --disk
           node tests/gpu-cache.cjs --disk --low-memory

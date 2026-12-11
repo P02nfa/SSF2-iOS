@@ -22,12 +22,13 @@
     // index.html?quality=low&renderer=webgl overrides player options (used for device tuning).
     const params=new URLSearchParams(location.search);
     for(const [param,option] of [['quality','quality'],['renderer','preferredRenderer'],['log','logLevel']])if(params.get(param))config[option]=params.get(param);
-    // Ruffle renders at devicePixelRatio; ?dpr=1 renders at CSS resolution and lets the browser scale it up.
+    // Ruffle renders at devicePixelRatio; lower values reduce GPU fill and effect-buffer cost.
+    // Use ?dpr=1 to restore native CSS resolution for A/B comparisons.
     let recovery=!!window.SSF2Native?.lowMemory;
     try{recovery ||= localStorage.getItem('ssf2-memory-safe')==='1';}catch{}
     // Fullscreen Retina render targets otherwise multiply every effect buffer by 4–9x.
     const requested=parseFloat(params.get('dpr'));
-    let dpr=requested>0?Math.min(requested,2):(recovery?1:Math.min(window.devicePixelRatio||1,1.5));
+    let dpr=requested>0?Math.min(requested,2):(recovery?0.8:Math.min(window.devicePixelRatio||1,1.5));
     Object.defineProperty(window,'devicePixelRatio',{get:()=>dpr});
     if(recovery)config.quality='low';
     window.SSF2Rendering={lowerMemory(){
